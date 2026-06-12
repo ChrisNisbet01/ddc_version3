@@ -65,3 +65,9 @@ ddc_block_type_limit(void)
 {
     return &type;
 }
+
+ddc_error_t
+ddc_register_limit(void)
+{
+    return ddc_register_block_type(&type);
+}

@@ -102,3 +102,11 @@ ddc_block_type_bitwise_xor(void)
 {
     return &bitwise_type;
 }
+
+ddc_error_t
+ddc_register_xor(void)
+{
+    ddc_error_t err = ddc_register_block_type(&logical_type);
+    if (err != DDC_ERROR_NONE) return err;
+    return ddc_register_block_type(&bitwise_type);
+}

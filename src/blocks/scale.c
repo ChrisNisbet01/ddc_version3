@@ -69,3 +69,9 @@ ddc_block_type_scale(void)
 {
     return &type;
 }
+
+ddc_error_t
+ddc_register_scale(void)
+{
+    return ddc_register_block_type(&type);
+}

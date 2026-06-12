@@ -54,3 +54,9 @@ ddc_block_type_divide(void)
 {
     return &type;
 }
+
+ddc_error_t
+ddc_register_divide(void)
+{
+    return ddc_register_block_type(&type);
+}

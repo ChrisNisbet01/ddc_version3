@@ -10,28 +10,38 @@ enum
     NUM_IO
 };
 
+typedef struct
+{
+    int32_t elapsed;
+    int32_t trig;
+} dom_state_t;
+
 static void
 handler(ddc_block_header_t const * block, void * state, ddc_read_io_fn read_io, ddc_write_io_fn write_io, void * arg)
 {
     ddc_io_t const * io = block_io(block);
     int32_t input = read_io_value(read_io, arg, &io[IN_IDX]);
     int32_t delay = read_io_value(read_io, arg, &io[DELAY_IDX]);
-    int32_t * elapsed = state_ptr(state, 0);
-    int32_t * trig = state_ptr(state, sizeof(int32_t));
+    dom_state_t * dom_state = (dom_state_t *)state;
 
     if (input)
     {
-        if (*trig == 0)
-            *elapsed = 0;
-        (*elapsed)++;
-        write_io_value(write_io, arg, &io[OUT_IDX], *elapsed >= delay ? 1 : 0);
+        if (dom_state->trig == 0)
+        {
+            dom_state->elapsed = 0;
+        }
+        if (dom_state->elapsed < delay)
+        {
+            dom_state->elapsed++;
+        }
+        write_io_value(write_io, arg, &io[OUT_IDX], dom_state->elapsed >= delay ? 1 : 0);
     }
     else
     {
-        *elapsed = 0;
+        dom_state->elapsed = 0;
         write_io_value(write_io, arg, &io[OUT_IDX], 0);
     }
-    *trig = input;
+    dom_state->trig = input;
 }
 
 static bool
@@ -39,10 +49,9 @@ init(ddc_block_header_t * block, void * state, ddc_read_io_fn init_io)
 {
     (void)block;
     (void)init_io;
-    int32_t * elapsed = state_ptr(state, 0);
-    int32_t * trig = state_ptr(state, sizeof(int32_t));
-    *elapsed = 0;
-    *trig = 0;
+    dom_state_t * dom_state = (dom_state_t *)state;
+    dom_state->elapsed = 0;
+    dom_state->trig = 0;
     return true;
 }
 
@@ -59,7 +68,7 @@ static ddc_block_type_t const type = {
     .type_id = DDC_TYPE_DOM,
     .name = "dom",
     .num_io = NUM_IO,
-    .state_size = sizeof(int32_t) * 2,
+    .state_size = sizeof(dom_state_t),
     .handler = handler,
     .init = init,
     .populate = populate,
@@ -69,4 +78,10 @@ ddc_block_type_t const *
 ddc_block_type_dom(void)
 {
     return &type;
+}
+
+ddc_error_t
+ddc_register_dom(void)
+{
+    return ddc_register_block_type(&type);
 }

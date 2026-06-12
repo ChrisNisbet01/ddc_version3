@@ -50,3 +50,9 @@ ddc_block_type_negate(void)
 {
     return &type;
 }
+
+ddc_error_t
+ddc_register_negate(void)
+{
+    return ddc_register_block_type(&type);
+}

@@ -53,3 +53,9 @@ ddc_block_type_add(void)
 {
     return &type;
 }
+
+ddc_error_t
+ddc_register_add(void)
+{
+    return ddc_register_block_type(&type);
+}

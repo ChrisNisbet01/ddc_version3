@@ -58,3 +58,9 @@ ddc_block_type_flipflop(void)
 {
     return &type;
 }
+
+ddc_error_t
+ddc_register_flipflop(void)
+{
+    return ddc_register_block_type(&type);
+}

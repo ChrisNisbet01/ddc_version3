@@ -54,3 +54,9 @@ ddc_block_type_multiply(void)
 {
     return &type;
 }
+
+ddc_error_t
+ddc_register_multiply(void)
+{
+    return ddc_register_block_type(&type);
+}
