@@ -2,6 +2,7 @@
 #include "ddc/registry.h"
 #include "ddc/allocator.h"
 #include "ddc/types.h"
+#include "ddc/builtin_types.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,13 +17,23 @@ typedef struct
     size_t         config_size;
 } ddc_object_entry_t;
 
+typedef struct
+{
+    uint32_t           sub_id;
+    uint8_t const     *body;
+    size_t             body_size;
+} ddc_sub_entry_t;
+
 struct ddc_builder
 {
-    ddc_allocator_t    alloc;
+    ddc_allocator_t     alloc;
     ddc_object_entry_t *entries;
     size_t              count;
     size_t              capacity;
     ddc_object_entry_t *current;
+    ddc_sub_entry_t    *subs;
+    size_t              sub_count;
+    size_t              sub_capacity;
 };
 
 struct ddc_object_ctx
@@ -54,6 +65,13 @@ void ddc_builder_destroy(ddc_builder_t *builder)
         if (e->config_data) builder->alloc.free(e->config_data, builder->alloc.user);
     }
     builder->alloc.free(builder->entries, builder->alloc.user);
+    if (builder->subs) {
+        for (size_t i = 0; i < builder->sub_count; i++) {
+            if (builder->subs[i].body)
+                builder->alloc.free((void *)builder->subs[i].body, builder->alloc.user);
+        }
+        builder->alloc.free(builder->subs, builder->alloc.user);
+    }
     builder->alloc.free(builder, builder->alloc.user);
 }
 
@@ -119,11 +137,6 @@ void *ddc_add_config(
     ddc_object_ctx_t *ctx,
     size_t            size)
 {
-    ddc_allocator_t *alloc = NULL;
-    /* We need access to the builder's allocator. Store it in the entry. */
-    /* For now, we use the entry's allocator indirectly. */
-    /* Actually, we'll store the allocator in the context. */
-    (void)alloc;
     if (size == 0) return NULL;
     ctx->entry->config_data = malloc(size);
     if (!ctx->entry->config_data) return NULL;
@@ -136,7 +149,7 @@ void *ddc_builder_build(
     size_t        *out_program_size,
     size_t        *out_state_size)
 {
-    size_t total_prog = 0;
+    size_t total_prog  = 0;
     size_t total_state = 0;
 
     for (size_t i = 0; i < builder->count; i++) {
@@ -147,6 +160,12 @@ void *ddc_builder_build(
                          + e->config_size;
         total_prog += block_len;
         total_state += t->state_size;
+    }
+
+    for (size_t i = 0; i < builder->sub_count; i++) {
+        ddc_sub_entry_t *s = &builder->subs[i];
+        size_t marker_len = sizeof(ddc_block_header_t) + sizeof(uint32_t);
+        total_prog += marker_len + s->body_size;
     }
 
     uint8_t *prog = builder->alloc.alloc(total_prog, builder->alloc.user);
@@ -177,6 +196,25 @@ void *ddc_builder_build(
         }
     }
 
+    for (size_t i = 0; i < builder->sub_count; i++) {
+        ddc_sub_entry_t *s = &builder->subs[i];
+
+        size_t marker_len = sizeof(ddc_block_header_t) + sizeof(uint32_t);
+        ddc_block_header_t *hdr = (void *)pos;
+        hdr->sequence = 0;
+        hdr->length   = (uint32_t)marker_len;
+        hdr->type_id  = DDC_TYPE_SUBROUTINE;
+        pos += sizeof(*hdr);
+
+        *(uint32_t *)pos = s->sub_id;
+        pos += sizeof(uint32_t);
+
+        if (s->body_size > 0) {
+            memcpy(pos, s->body, s->body_size);
+            pos += s->body_size;
+        }
+    }
+
     *out_program_size = total_prog;
     *out_state_size   = total_state;
     return prog;
@@ -198,4 +236,72 @@ void ddc_builder_print(ddc_builder_t const *builder)
                    (unsigned)io->instance);
         }
     }
+    for (size_t i = 0; i < builder->sub_count; i++) {
+        ddc_sub_entry_t const *s = &builder->subs[i];
+        printf("  sub[%u]: %zu bytes\n",
+               (unsigned)s->sub_id, s->body_size);
+    }
+}
+
+ddc_error_t ddc_builder_add_subroutine(
+    ddc_builder_t  *builder,
+    uint32_t        sub_id,
+    void    const  *body_buffer,
+    size_t          body_size)
+{
+    if (builder->sub_count >= builder->sub_capacity) {
+        size_t new_cap = builder->sub_capacity ? builder->sub_capacity * 2 : 8;
+        ddc_sub_entry_t *new_subs = builder->alloc.alloc(
+            sizeof(ddc_sub_entry_t) * new_cap, builder->alloc.user);
+        if (!new_subs) return DDC_ERROR_MALLOC_FAIL;
+        if (builder->subs) {
+            memcpy(new_subs, builder->subs,
+                   sizeof(ddc_sub_entry_t) * builder->sub_count);
+            builder->alloc.free(builder->subs, builder->alloc.user);
+        }
+        builder->subs = new_subs;
+        builder->sub_capacity = new_cap;
+    }
+
+    ddc_sub_entry_t *s = &builder->subs[builder->sub_count++];
+    s->sub_id = sub_id;
+    s->body = NULL;
+    s->body_size = 0;
+
+    if (body_buffer && body_size > 0) {
+        s->body = builder->alloc.alloc(body_size, builder->alloc.user);
+        if (!s->body) return DDC_ERROR_MALLOC_FAIL;
+        memcpy((void *)s->body, body_buffer, body_size);
+        s->body_size = body_size;
+    }
+
+    return DDC_ERROR_NONE;
+}
+
+ddc_error_t ddc_builder_load_subroutine(
+    ddc_builder_t  *builder,
+    uint32_t        sub_id,
+    char    const  *file_path)
+{
+    FILE *f = fopen(file_path, "rb");
+    if (!f) return DDC_ERROR_FILE_OPEN_FAILED;
+
+    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return DDC_ERROR_FILE_READ_ERROR; }
+    long sz = ftell(f);
+    if (sz < 0) { fclose(f); return DDC_ERROR_FILE_READ_ERROR; }
+    rewind(f);
+
+    uint8_t *buf = builder->alloc.alloc((size_t)sz, builder->alloc.user);
+    if (!buf) { fclose(f); return DDC_ERROR_MALLOC_FAIL; }
+
+    size_t n = fread(buf, 1, (size_t)sz, f);
+    fclose(f);
+    if ((long)n != sz) {
+        builder->alloc.free(buf, builder->alloc.user);
+        return DDC_ERROR_FILE_READ_ERROR;
+    }
+
+    ddc_error_t err = ddc_builder_add_subroutine(builder, sub_id, buf, (size_t)sz);
+    builder->alloc.free(buf, builder->alloc.user);
+    return err;
 }

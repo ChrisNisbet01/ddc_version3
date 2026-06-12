@@ -51,3 +51,7 @@
 #define DDC_TYPE_FOUR_IN_MAX        83
 #define DDC_TYPE_EXIT               99
 #define DDC_TYPE_TRACKER            114
+
+#define DDC_TYPE_CALL              200
+#define DDC_TYPE_RETURN            201
+#define DDC_TYPE_SUBROUTINE        202

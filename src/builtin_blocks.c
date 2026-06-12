@@ -48,6 +48,11 @@ extern ddc_error_t ddc_register_itoa(void);
 extern ddc_error_t ddc_register_rate_limit(void);
 extern ddc_error_t ddc_register_exit(void);
 
+/* Subroutine blocks */
+extern ddc_block_type_t const *ddc_block_type_call(void);
+extern ddc_block_type_t const *ddc_block_type_return(void);
+extern ddc_block_type_t const *ddc_block_type_subroutine(void);
+
 static ddc_error_t register_one(ddc_block_type_t const *t)
 {
     return ddc_register_block_type(t);
@@ -98,4 +103,9 @@ void ddc_register_builtin_block_types(void)
     ddc_register_itoa();
     ddc_register_rate_limit();
     ddc_register_exit();
+
+    /* Subroutine blocks */
+    register_one(ddc_block_type_call());
+    register_one(ddc_block_type_return());
+    register_one(ddc_block_type_subroutine());
 }

@@ -13,6 +13,12 @@
 
 #define DDC_BRANCH_COUNT 32
 
+#define DDC_IO_PARAM              50
+
+#define DDC_MAX_CALL_DEPTH         8
+#define DDC_MAX_SUBROUTINES       32
+#define DDC_MAX_IO_PARAMS         16
+
 typedef uint32_t ddc_type_id_t;
 typedef uint8_t  ddc_io_id_t;
 typedef uint32_t ddc_instance_t;

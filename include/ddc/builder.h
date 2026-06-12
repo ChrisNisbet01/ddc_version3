@@ -35,3 +35,14 @@ void *ddc_builder_build(
 
 void ddc_builder_print(
     ddc_builder_t const *builder);
+
+ddc_error_t ddc_builder_add_subroutine(
+    ddc_builder_t  *builder,
+    uint32_t        sub_id,
+    void    const  *body_buffer,
+    size_t          body_size);
+
+ddc_error_t ddc_builder_load_subroutine(
+    ddc_builder_t  *builder,
+    uint32_t        sub_id,
+    char    const  *file_path);

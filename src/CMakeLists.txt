@@ -54,6 +54,10 @@ set(SRC_LIB
     blocks/itoa.c
     blocks/rate_limit.c
     blocks/exit_object.c
+    blocks/call.c
+    blocks/return.c
+    blocks/subroutine.c
+    io_types/param.c
 )
 
 if(DDC_SERIALIZER_RAW)
