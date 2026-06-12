@@ -1,11 +1,14 @@
+#include "block_common.h"
 #include "ddc/builtin_types.h"
 #include "ddc/registry.h"
-#include "block_common.h"
 
-enum { NUM_IO = 0 };
+enum
+{
+    NUM_IO = 0
+};
 
-static void handler(ddc_block_header_t const *block, void *state,
-                    ddc_read_io_fn read_io, ddc_write_io_fn write_io, void *arg)
+static void
+handler(ddc_block_header_t const * block, void * state, ddc_read_io_fn read_io, ddc_write_io_fn write_io, void * arg)
 {
     (void)block;
     (void)state;
@@ -14,7 +17,8 @@ static void handler(ddc_block_header_t const *block, void *state,
     (void)arg;
 }
 
-static bool init(ddc_block_header_t *block, void *state, ddc_read_io_fn init_io)
+static bool
+init(ddc_block_header_t * block, void * state, ddc_read_io_fn init_io)
 {
     (void)block;
     (void)state;
@@ -22,7 +26,8 @@ static bool init(ddc_block_header_t *block, void *state, ddc_read_io_fn init_io)
     return true;
 }
 
-static bool populate(ddc_object_ctx_t *ctx, void *user_data)
+static bool
+populate(ddc_object_ctx_t * ctx, void * user_data)
 {
     (void)ctx;
     (void)user_data;
@@ -30,13 +35,17 @@ static bool populate(ddc_object_ctx_t *ctx, void *user_data)
 }
 
 static ddc_block_type_t const type = {
-    .type_id    = DDC_TYPE_END,
-    .name       = "end",
-    .num_io     = NUM_IO,
+    .type_id = DDC_TYPE_END,
+    .name = "end",
+    .num_io = NUM_IO,
     .state_size = 0,
-    .handler    = handler,
-    .init       = init,
-    .populate   = populate,
+    .handler = handler,
+    .init = init,
+    .populate = populate,
 };
 
-ddc_block_type_t const *ddc_block_type_end(void) { return &type; }
+ddc_block_type_t const *
+ddc_block_type_end(void)
+{
+    return &type;
+}

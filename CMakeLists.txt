@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.14)
 project(ddc VERSION 1.0.0 LANGUAGES C)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 set(DDC_NAMESPACE "ddc" CACHE STRING "Namespace prefix for public symbols")
 
 option(DDC_BUILD_TESTS    "Build tests"    ON)

@@ -1,15 +1,18 @@
 #include "ddc/registry.h"
-#include "ddc/types.h"
+
 #include "ddc/serialize.h"
+#include "ddc/types.h"
+
 #include <string.h>
 
 static ddc_block_type_t block_registry[DDC_MAX_BLOCK_TYPES];
-static size_t           block_count;
+static size_t block_count;
 
-static ddc_io_type_t    io_registry[DDC_MAX_IO_TYPES];
-static size_t           io_count;
+static ddc_io_type_t io_registry[DDC_MAX_IO_TYPES];
+static size_t io_count;
 
-ddc_error_t ddc_register_block_type(ddc_block_type_t const *type)
+ddc_error_t
+ddc_register_block_type(ddc_block_type_t const * type)
 {
     if (block_count >= DDC_MAX_BLOCK_TYPES)
         return DDC_ERROR_TOO_MANY_BLOCKS;
@@ -19,7 +22,8 @@ ddc_error_t ddc_register_block_type(ddc_block_type_t const *type)
     return DDC_ERROR_NONE;
 }
 
-ddc_block_type_t const *ddc_find_block_type(ddc_type_id_t type_id)
+ddc_block_type_t const *
+ddc_find_block_type(ddc_type_id_t type_id)
 {
     for (size_t i = 0; i < block_count; i++)
         if (block_registry[i].type_id == type_id)
@@ -27,9 +31,14 @@ ddc_block_type_t const *ddc_find_block_type(ddc_type_id_t type_id)
     return NULL;
 }
 
-size_t ddc_block_type_count(void) { return block_count; }
+size_t
+ddc_block_type_count(void)
+{
+    return block_count;
+}
 
-ddc_error_t ddc_register_io_type(ddc_io_type_t const *type)
+ddc_error_t
+ddc_register_io_type(ddc_io_type_t const * type)
 {
     if (io_count >= DDC_MAX_IO_TYPES)
         return DDC_ERROR_TOO_MANY_IO;
@@ -39,7 +48,8 @@ ddc_error_t ddc_register_io_type(ddc_io_type_t const *type)
     return DDC_ERROR_NONE;
 }
 
-ddc_io_type_t const *ddc_find_io_type(ddc_io_id_t io_id)
+ddc_io_type_t const *
+ddc_find_io_type(ddc_io_id_t io_id)
 {
     for (size_t i = 0; i < io_count; i++)
         if (io_registry[i].io_id == io_id)
@@ -47,12 +57,17 @@ ddc_io_type_t const *ddc_find_io_type(ddc_io_id_t io_id)
     return NULL;
 }
 
-size_t ddc_io_type_count(void) { return io_count; }
+size_t
+ddc_io_type_count(void)
+{
+    return io_count;
+}
 
 static ddc_serializer_t serializer_registry[DDC_MAX_SERIALIZERS];
-static size_t           serializer_count;
+static size_t serializer_count;
 
-ddc_error_t ddc_register_serializer(ddc_serializer_t const *s)
+ddc_error_t
+ddc_register_serializer(ddc_serializer_t const * s)
 {
     if (serializer_count >= DDC_MAX_SERIALIZERS)
         return DDC_ERROR_TOO_MANY_IO;
@@ -60,7 +75,8 @@ ddc_error_t ddc_register_serializer(ddc_serializer_t const *s)
     return DDC_ERROR_NONE;
 }
 
-ddc_serializer_t const *ddc_find_serializer(char const *name)
+ddc_serializer_t const *
+ddc_find_serializer(char const * name)
 {
     for (size_t i = 0; i < serializer_count; i++)
         if (strcmp(serializer_registry[i].name, name) == 0)
@@ -68,7 +84,8 @@ ddc_serializer_t const *ddc_find_serializer(char const *name)
     return NULL;
 }
 
-ddc_serializer_t const *ddc_find_serializer_by_ext(char const *ext)
+ddc_serializer_t const *
+ddc_find_serializer_by_ext(char const * ext)
 {
     for (size_t i = 0; i < serializer_count; i++)
         if (strcmp(serializer_registry[i].file_ext, ext) == 0)
@@ -76,4 +93,8 @@ ddc_serializer_t const *ddc_find_serializer_by_ext(char const *ext)
     return NULL;
 }
 
-size_t ddc_serializer_count(void) { return serializer_count; }
+size_t
+ddc_serializer_count(void)
+{
+    return serializer_count;
+}

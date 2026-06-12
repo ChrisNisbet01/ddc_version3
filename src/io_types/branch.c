@@ -3,7 +3,8 @@
 
 static int32_t branch_values[DDC_BRANCH_COUNT];
 
-static int32_t branch_read(void *io_ctx, ddc_instance_t instance)
+static int32_t
+branch_read(void * io_ctx, ddc_instance_t instance)
 {
     (void)io_ctx;
     if (instance >= DDC_BRANCH_COUNT)
@@ -11,7 +12,8 @@ static int32_t branch_read(void *io_ctx, ddc_instance_t instance)
     return branch_values[instance];
 }
 
-static void branch_write(void *io_ctx, ddc_instance_t instance, int32_t value)
+static void
+branch_write(void * io_ctx, ddc_instance_t instance, int32_t value)
 {
     (void)io_ctx;
     if (instance < DDC_BRANCH_COUNT)
@@ -27,7 +29,8 @@ static ddc_io_type_t const BRANCH_TYPE = {
     .io_ctx = NULL,
 };
 
-ddc_io_type_t const *ddc_branch_io_type(void)
+ddc_io_type_t const *
+ddc_branch_io_type(void)
 {
     return &BRANCH_TYPE;
 }

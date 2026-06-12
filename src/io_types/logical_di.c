@@ -5,7 +5,8 @@
 
 static int32_t di_values[MAX_COUNT];
 
-static int32_t di_read(void *io_ctx, ddc_instance_t instance)
+static int32_t
+di_read(void * io_ctx, ddc_instance_t instance)
 {
     (void)io_ctx;
     if (instance >= MAX_COUNT)
@@ -13,14 +14,16 @@ static int32_t di_read(void *io_ctx, ddc_instance_t instance)
     return di_values[instance];
 }
 
-static void di_write(void *io_ctx, ddc_instance_t instance, int32_t value)
+static void
+di_write(void * io_ctx, ddc_instance_t instance, int32_t value)
 {
     (void)io_ctx;
     if (instance < MAX_COUNT)
         di_values[instance] = value;
 }
 
-void ddc_logical_di_set_value(size_t instance, int32_t value)
+void
+ddc_logical_di_set_value(size_t instance, int32_t value)
 {
     if (instance < MAX_COUNT)
         di_values[instance] = value;
@@ -35,7 +38,8 @@ static ddc_io_type_t const DI_TYPE = {
     .io_ctx = NULL,
 };
 
-ddc_io_type_t const *ddc_logical_di_io_type(void)
+ddc_io_type_t const *
+ddc_logical_di_io_type(void)
 {
     return &DI_TYPE;
 }

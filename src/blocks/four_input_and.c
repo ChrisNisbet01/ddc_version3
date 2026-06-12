@@ -1,17 +1,13 @@
-#include "ddc/builtin_types.h"
+#include "block_common.h"
 #include "ddc/allocator.h"
 #include "ddc/builder.h"
-#include "block_common.h"
+#include "ddc/builtin_types.h"
 
-static void handler(
-    ddc_block_header_t const *block,
-    void                     *state,
-    ddc_read_io_fn            read_io,
-    ddc_write_io_fn           write_io,
-    void                     *arg)
+static void
+handler(ddc_block_header_t const * block, void * state, ddc_read_io_fn read_io, ddc_write_io_fn write_io, void * arg)
 {
     (void)state;
-    ddc_io_t const *io = block_io(block);
+    ddc_io_t const * io = block_io(block);
 
     int32_t in1 = read_io_value(read_io, arg, &io[0]);
     int32_t in2 = read_io_value(read_io, arg, &io[1]);
@@ -23,9 +19,8 @@ static void handler(
     write_io_value(write_io, arg, &io[4], out);
 }
 
-static bool populate(
-    ddc_object_ctx_t *ctx,
-    void             *user_data)
+static bool
+populate(ddc_object_ctx_t * ctx, void * user_data)
 {
     (void)user_data;
     ddc_add_io(ctx, 1, 0, 0);
@@ -37,16 +32,17 @@ static bool populate(
 }
 
 static ddc_block_type_t const TYPE = {
-    .type_id    = DDC_TYPE_FOUR_IN_AND,
-    .name       = "four_input_and",
-    .num_io     = 5,
+    .type_id = DDC_TYPE_FOUR_IN_AND,
+    .name = "four_input_and",
+    .num_io = 5,
     .state_size = 0,
-    .handler    = handler,
-    .init       = NULL,
-    .populate   = populate,
+    .handler = handler,
+    .init = NULL,
+    .populate = populate,
 };
 
-ddc_error_t ddc_register_four_input_and(void)
+ddc_error_t
+ddc_register_four_input_and(void)
 {
     return ddc_register_block_type(&TYPE);
 }

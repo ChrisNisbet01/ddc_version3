@@ -1,13 +1,9 @@
+#include "block_common.h"
 #include "ddc/builtin_types.h"
 #include "ddc/registry.h"
-#include "block_common.h"
 
-static void handler(
-    ddc_block_header_t const *block,
-    void                     *state,
-    ddc_read_io_fn            read_io,
-    ddc_write_io_fn           write_io,
-    void                     *arg)
+static void
+handler(ddc_block_header_t const * block, void * state, ddc_read_io_fn read_io, ddc_write_io_fn write_io, void * arg)
 {
     (void)block;
     (void)state;
@@ -16,10 +12,8 @@ static void handler(
     (void)arg;
 }
 
-static bool init(
-    ddc_block_header_t *block,
-    void               *state,
-    ddc_read_io_fn      init_io)
+static bool
+init(ddc_block_header_t * block, void * state, ddc_read_io_fn init_io)
 {
     (void)block;
     (void)state;
@@ -27,9 +21,8 @@ static bool init(
     return true;
 }
 
-static bool populate(
-    ddc_object_ctx_t *ctx,
-    void             *user_data)
+static bool
+populate(ddc_object_ctx_t * ctx, void * user_data)
 {
     (void)ctx;
     (void)user_data;
@@ -37,14 +30,22 @@ static bool populate(
 }
 
 static ddc_block_type_t const TYPE = {
-    .type_id    = DDC_TYPE_CALL,
-    .name       = "call",
-    .num_io     = 0,
+    .type_id = DDC_TYPE_CALL,
+    .name = "call",
+    .num_io = 0,
     .state_size = 0,
-    .handler    = handler,
-    .init       = init,
-    .populate   = populate,
+    .handler = handler,
+    .init = init,
+    .populate = populate,
 };
 
-ddc_block_type_t const *ddc_block_type_call(void) { return &TYPE; }
-ddc_error_t ddc_register_call(void) { return ddc_register_block_type(&TYPE); }
+ddc_block_type_t const *
+ddc_block_type_call(void)
+{
+    return &TYPE;
+}
+ddc_error_t
+ddc_register_call(void)
+{
+    return ddc_register_block_type(&TYPE);
+}

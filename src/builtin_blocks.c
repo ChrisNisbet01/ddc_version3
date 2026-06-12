@@ -2,25 +2,25 @@
 #include "ddc/types.h"
 
 /* Old pattern: block type accessor functions */
-extern ddc_block_type_t const *ddc_block_type_end(void);
-extern ddc_block_type_t const *ddc_block_type_two_input_and(void);
-extern ddc_block_type_t const *ddc_block_type_two_input_or(void);
-extern ddc_block_type_t const *ddc_block_type_xor(void);
-extern ddc_block_type_t const *ddc_block_type_not(void);
-extern ddc_block_type_t const *ddc_block_type_add(void);
-extern ddc_block_type_t const *ddc_block_type_subtract(void);
-extern ddc_block_type_t const *ddc_block_type_multiply(void);
-extern ddc_block_type_t const *ddc_block_type_divide(void);
-extern ddc_block_type_t const *ddc_block_type_abs(void);
-extern ddc_block_type_t const *ddc_block_type_negate(void);
-extern ddc_block_type_t const *ddc_block_type_equals(void);
-extern ddc_block_type_t const *ddc_block_type_counter(void);
-extern ddc_block_type_t const *ddc_block_type_flipflop(void);
-extern ddc_block_type_t const *ddc_block_type_dom(void);
-extern ddc_block_type_t const *ddc_block_type_dob(void);
-extern ddc_block_type_t const *ddc_block_type_oneshot(void);
-extern ddc_block_type_t const *ddc_block_type_limit(void);
-extern ddc_block_type_t const *ddc_block_type_scale(void);
+extern ddc_block_type_t const * ddc_block_type_end(void);
+extern ddc_block_type_t const * ddc_block_type_two_input_and(void);
+extern ddc_block_type_t const * ddc_block_type_two_input_or(void);
+extern ddc_block_type_t const * ddc_block_type_xor(void);
+extern ddc_block_type_t const * ddc_block_type_not(void);
+extern ddc_block_type_t const * ddc_block_type_add(void);
+extern ddc_block_type_t const * ddc_block_type_subtract(void);
+extern ddc_block_type_t const * ddc_block_type_multiply(void);
+extern ddc_block_type_t const * ddc_block_type_divide(void);
+extern ddc_block_type_t const * ddc_block_type_abs(void);
+extern ddc_block_type_t const * ddc_block_type_negate(void);
+extern ddc_block_type_t const * ddc_block_type_equals(void);
+extern ddc_block_type_t const * ddc_block_type_counter(void);
+extern ddc_block_type_t const * ddc_block_type_flipflop(void);
+extern ddc_block_type_t const * ddc_block_type_dom(void);
+extern ddc_block_type_t const * ddc_block_type_dob(void);
+extern ddc_block_type_t const * ddc_block_type_oneshot(void);
+extern ddc_block_type_t const * ddc_block_type_limit(void);
+extern ddc_block_type_t const * ddc_block_type_scale(void);
 
 /* New pattern: self-registration functions */
 extern ddc_error_t ddc_register_four_input_and(void);
@@ -49,16 +49,18 @@ extern ddc_error_t ddc_register_rate_limit(void);
 extern ddc_error_t ddc_register_exit(void);
 
 /* Subroutine blocks */
-extern ddc_block_type_t const *ddc_block_type_call(void);
-extern ddc_block_type_t const *ddc_block_type_return(void);
-extern ddc_block_type_t const *ddc_block_type_subroutine(void);
+extern ddc_block_type_t const * ddc_block_type_call(void);
+extern ddc_block_type_t const * ddc_block_type_return(void);
+extern ddc_block_type_t const * ddc_block_type_subroutine(void);
 
-static ddc_error_t register_one(ddc_block_type_t const *t)
+static ddc_error_t
+register_one(ddc_block_type_t const * t)
 {
     return ddc_register_block_type(t);
 }
 
-void ddc_register_builtin_block_types(void)
+void
+ddc_register_builtin_block_types(void)
 {
     /* Old pattern blocks */
     register_one(ddc_block_type_end());

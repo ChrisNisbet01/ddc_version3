@@ -5,7 +5,8 @@
 
 static int32_t ao_values[MAX_COUNT];
 
-static int32_t ao_read(void *io_ctx, ddc_instance_t instance)
+static int32_t
+ao_read(void * io_ctx, ddc_instance_t instance)
 {
     (void)io_ctx;
     if (instance >= MAX_COUNT)
@@ -13,14 +14,16 @@ static int32_t ao_read(void *io_ctx, ddc_instance_t instance)
     return ao_values[instance];
 }
 
-static void ao_write(void *io_ctx, ddc_instance_t instance, int32_t value)
+static void
+ao_write(void * io_ctx, ddc_instance_t instance, int32_t value)
 {
     (void)io_ctx;
     if (instance < MAX_COUNT)
         ao_values[instance] = value;
 }
 
-int32_t ddc_logical_ao_get_value(size_t instance)
+int32_t
+ddc_logical_ao_get_value(size_t instance)
 {
     if (instance >= MAX_COUNT)
         return 0;
@@ -36,7 +39,8 @@ static ddc_io_type_t const AO_TYPE = {
     .io_ctx = NULL,
 };
 
-ddc_io_type_t const *ddc_logical_ao_io_type(void)
+ddc_io_type_t const *
+ddc_logical_ao_io_type(void)
 {
     return &AO_TYPE;
 }

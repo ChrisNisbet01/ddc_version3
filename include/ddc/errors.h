@@ -2,7 +2,7 @@
 
 typedef enum ddc_error
 {
-    DDC_ERROR_NONE                      = 0,
+    DDC_ERROR_NONE = 0,
     DDC_ERROR_GENERAL,
     DDC_ERROR_MALLOC_FAIL,
     DDC_ERROR_TYPE_NOT_REGISTERED,
