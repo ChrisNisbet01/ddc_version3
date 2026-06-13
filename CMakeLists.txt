@@ -10,7 +10,7 @@ option(DDC_BUILD_EDITOR   "Build terminal editor" OFF)
 
 option(DDC_SERIALIZER_RAW      "Build raw binary serializer"  ON)
 option(DDC_SERIALIZER_PROTOBUF "Build protobuf serializer"    OFF)
-option(DDC_SERIALIZER_JSON     "Build JSON serializer"        OFF)
+option(DDC_SERIALIZER_JSON     "Build JSON serializer"        ON)
 
 add_subdirectory(src)
 

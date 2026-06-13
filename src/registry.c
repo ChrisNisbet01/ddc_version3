@@ -37,6 +37,15 @@ ddc_block_type_count(void)
     return block_count;
 }
 
+ddc_block_type_t const *
+ddc_find_block_type_by_name(char const * name)
+{
+    for (size_t i = 0; i < block_count; i++)
+        if (strcmp(block_registry[i].name, name) == 0)
+            return &block_registry[i];
+    return NULL;
+}
+
 ddc_error_t
 ddc_register_io_type(ddc_io_type_t const * type)
 {
@@ -61,6 +70,15 @@ size_t
 ddc_io_type_count(void)
 {
     return io_count;
+}
+
+ddc_io_type_t const *
+ddc_find_io_type_by_name(char const * name)
+{
+    for (size_t i = 0; i < io_count; i++)
+        if (strcmp(io_registry[i].name, name) == 0)
+            return &io_registry[i];
+    return NULL;
 }
 
 static ddc_serializer_t serializer_registry[DDC_MAX_SERIALIZERS];

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ddc.dev/schemas/ddc-program.json",
+  "title": "DDC Program",
+  "description": "Schema for Direct Digital Control (DDC) program definitions",
+  "type": "object",
+  "properties": {
+    "program": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Optional program name",
+          "type": "string"
+        },
+        "description": {
+          "description": "Optional program description",
+          "type": "string"
+        },
+        "blocks": {
+          "description": "Ordered list of blocks in the main program area",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        },
+        "subroutines": {
+          "description": "Optional subroutine definitions (called from CALL blocks)",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subroutine"
+          }
+        }
+      },
+      "required": [
+        "blocks"
+      ]
+    }
+  },
+  "required": [
+    "program"
+  ],
+  "$defs": {
+    "io_flags": {
+      "description": "IO connection modifier flags",
+      "type": "string",
+      "enum": [
+        "none",
+        "not",
+        "negate"
+      ],
+      "default": "none"
+    },
+    "io_ref": {
+      "description": "Reference to an IO connection by type name and instance",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "IO type name (e.g. 'constant', 'branch', 'param', 'logical_analog_input')",
+          "type": "string"
+        },
+        "instance": {
+          "description": "Instance number within the IO type",
+          "type": "integer",
+          "minimum": 0
+        },
+        "flags": {
+          "$ref": "#/$defs/io_flags"
+        }
+      },
+      "required": [
+        "type",
+        "instance"
+      ]
+    },
+    "call_param": {
+      "description": "Parameter mapping for a CALL block — maps a subroutine param index to a caller-side IO",
+      "$ref": "#/$defs/io_ref"
+    },
+    "config": {
+      "description": "Block-type-specific configuration. Null for most blocks. CALL uses {sub_id, params?}. string/itoa use {value}. User-defined blocks can use any JSON object or hex string.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]*$",
+          "description": "Opaque hex-encoded binary config"
+        }
+      ],
+      "default": null
+    },
+    "block": {
+      "description": "A single block in the program or subroutine",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Block type name (e.g. 'add', 'counter', 'call', 'end'). User-defined types use any string.",
+          "type": "string"
+        },
+        "sequence": {
+          "description": "Execution order number (increases with each block)",
+          "type": "integer",
+          "minimum": 0
+        },
+        "io": {
+          "description": "IO connections for this block. Order matches the block type's expected IO layout.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/io_ref"
+          },
+          "default": []
+        },
+        "config": {
+          "$ref": "#/$defs/config"
+        }
+      },
+      "required": [
+        "type",
+        "sequence"
+      ]
+    },
+    "subroutine": {
+      "description": "A named subroutine containing a sequence of blocks. Referenced by CALL blocks via id.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Numeric identifier (0-31). Referenced by CALL block config.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31
+        },
+        "name": {
+          "description": "Optional human-readable name",
+          "type": "string"
+        },
+        "blocks": {
+          "description": "Blocks in this subroutine body. The loader appends a RETURN block automatically.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "blocks"
+      ]
+    }
+  }
+}

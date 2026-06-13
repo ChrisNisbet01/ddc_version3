@@ -80,9 +80,11 @@ if(DDC_SERIALIZER_PROTOBUF)
 endif()
 
 if(DDC_SERIALIZER_JSON)
-    find_package(cJSON REQUIRED)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(JSONC REQUIRED json-c)
     target_sources(ddc PRIVATE serialize/serialize_json.c)
-    target_link_libraries(ddc PUBLIC cJSON)
+    target_link_libraries(ddc PUBLIC ${JSONC_LIBRARIES})
+    target_include_directories(ddc PRIVATE ${JSONC_INCLUDE_DIRS})
     target_compile_definitions(ddc PRIVATE DDC_HAVE_JSON=1)
 endif()
 

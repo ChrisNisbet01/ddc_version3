@@ -42,10 +42,12 @@ typedef struct ddc_io_type
 
 ddc_error_t ddc_register_block_type(ddc_block_type_t const * type);
 ddc_block_type_t const * ddc_find_block_type(ddc_type_id_t type_id);
+ddc_block_type_t const * ddc_find_block_type_by_name(char const * name);
 size_t ddc_block_type_count(void);
 
 ddc_error_t ddc_register_io_type(ddc_io_type_t const * type);
 ddc_io_type_t const * ddc_find_io_type(ddc_io_id_t io_id);
+ddc_io_type_t const * ddc_find_io_type_by_name(char const * name);
 size_t ddc_io_type_count(void);
 
 void ddc_register_builtin_block_types(void);
